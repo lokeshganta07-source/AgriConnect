@@ -1,7 +1,9 @@
+@"
+.venv/
 venv/
 __pycache__/
-*.py[cod]
-instance/*.db
-static/uploads/*
-!.gitkeep
+*.pyc
+instance/
 .env
+.DS_Store
+"@ | Set-Content .gitignore
