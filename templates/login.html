@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block title %}Login | AgriConnect{% endblock %}
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-icon">🌱</div>
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Login to AgriConnect</h1>
+        <p>Continue connecting with your agricultural community.</p>
+        <form method="POST" class="form-stack">
+            <label>Email address</label>
+            <input type="email" name="email" placeholder="you@example.com" required>
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" required>
+            <button class="btn btn-primary btn-full" type="submit">Login to your account →</button>
+        </form>
+        <p class="auth-bottom">New to AgriConnect? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+{% block title %}AgriConnect | Connecting Farms to Markets{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> A BETTER WAY TO GROW AND TRADE</span>
+            <h1>From the hands that grow, <span>to the people who need.</span></h1>
+            <p class="hero-description">
+                AgriConnect brings farmers and buyers together. Discover fresh
+                produce, explore fair prices and build direct connections.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-large" href="{{ url_for('marketplace') }}">Explore Marketplace <span>→</span></a>
+                <a class="btn btn-outline btn-large" href="{{ url_for('register') }}">Join AgriConnect</a>
+            </div>
+            <div class="hero-trust">
+                <span>✓ Direct farmer connections</span>
+                <span>✓ Transparent crop listings</span>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-image-card">
+                <div class="hero-image-placeholder">
+                    <div class="sun"></div>
+                    <div class="field field-back"></div>
+                    <div class="field field-front"></div>
+                    <div class="crop-emoji">🌾 🥬 🌽</div>
+                </div>
+                <div class="image-caption">
+                    <span class="caption-icon">🌿</span>
+                    <div><strong>Fresh from the farm</strong><small>Growing a connected future</small></div>
+                    <span class="caption-check">✓</span>
+                </div>
+            </div>
+            <div class="floating-note note-top"><span>🌱</span><div><strong>Farm direct</strong><small>Connect with growers</small></div></div>
+            <div class="floating-note note-bottom"><span>🤝</span><div><strong>Fair connections</strong><small>Better opportunities</small></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-strip">
+    <div class="stat-item"><strong>{{ stats.farmers }}</strong><span>Registered farmers</span></div>
+    <div class="stat-item"><strong>{{ stats.buyers }}</strong><span>Registered buyers</span></div>
+    <div class="stat-item"><strong>{{ stats.crops }}</strong><span>Available listings</span></div>
+    <div class="stat-item"><strong>Direct</strong><span>Farmer-to-buyer access</span></div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DISCOVER PRODUCE</span>
+            <h2>Fresh opportunities <span>from the farm.</span></h2>
+            <p>Explore the latest produce listed by farmers in the marketplace.</p>
+        </div>
+        <a class="text-link" href="{{ url_for('marketplace') }}">View all crops →</a>
+    </div>
+
+    {% if crops %}
+    <div class="crop-grid">
+        {% for crop in crops %}
+        <article class="crop-card">
+            <a class="crop-visual" href="{{ url_for('crop_details', crop_id=crop.id) }}">
+                {% if crop.image_url %}
+                    <img src="{{ crop.image_url }}" alt="{{ crop.name }}">
+                {% else %}
+                    <span>{{ '🌾' if crop.category == 'Grains' else '🥬' if crop.category == 'Vegetables' else '🍎' if crop.category == 'Fruits' else '🌱' }}</span>
+                {% endif %}
+                <span class="crop-tag">{{ crop.category }}</span>
+            </a>
+            <div class="crop-card-body">
+                <div class="crop-title-row">
+                    <h3>{{ crop.name }}</h3>
+                    <strong class="crop-price">₹{{ "%.2f"|format(crop.price) }}<small>/{{ crop.unit }}</small></strong>
+                </div>
+                <p class="crop-location">📍 {{ crop.location }}</p>
+                <div class="crop-meta"><span>Available: {{ crop.quantity }} {{ crop.unit }}</span><span>By {{ crop.farmer_name }}</span></div>
+                <a class="btn btn-card" href="{{ url_for('crop_details', crop_id=crop.id) }}">View details <span>→</span></a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <span>🌱</span>
+        <h3>The marketplace is ready to grow</h3>
+        <p>Be the first farmer to list fresh produce on AgriConnect.</p>
+        <a class="btn btn-primary" href="{{ url_for('register') }}">Create an account</a>
+    </div>
+    {% endif %}
+</section>
+
+<section class="how-section">
+    <div class="section-heading centered">
+        <span class="eyebrow">SIMPLE. DIRECT. CONNECTED.</span>
+        <h2>How AgriConnect works</h2>
+        <p>A simple journey from listing produce to connecting with buyers.</p>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card"><span class="step-number">01</span><div class="step-icon">👨‍🌾</div><h3>Farmers join</h3><p>Create an account and list your crops, quantities, prices and location.</p></div>
+        <div class="step-card"><span class="step-number">02</span><div class="step-icon">🔎</div><h3>Buyers discover</h3><p>Browse available produce, search listings and compare prices.</p></div>
+        <div class="step-card"><span class="step-number">03</span><div class="step-icon">🤝</div><h3>Connect directly</h3><p>Send purchase requests and let farmers manage each request.</p></div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div><span class="eyebrow">LET'S GROW TOGETHER</span><h2>Your next opportunity starts here.</h2><p>Join a growing community connecting agriculture with opportunity.</p></div>
+    <a class="btn btn-light btn-large" href="{{ url_for('register') }}">Get started today →</a>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+{% block title %}Marketplace | AgriConnect{% endblock %}
+{% block content %}
+<section class="page-banner">
+    <span class="eyebrow">THE AGRICULTURAL MARKETPLACE</span>
+    <h1>Discover fresh <span>farm produce.</span></h1>
+    <p>Explore crop listings and connect directly with farmers.</p>
+</section>
+
+<section class="section marketplace-section">
+    <form method="GET" action="{{ url_for('marketplace') }}" class="filter-panel">
+        <div class="filter-field filter-search"><label>Search produce</label><input type="search" name="search" value="{{ search }}" placeholder="Try rice, tomato, mango..."></div>
+        <div class="filter-field"><label>Category</label>
+            <select name="category">
+                <option value="">All categories</option>
+                {% for item in ['Grains', 'Vegetables', 'Fruits', 'Pulses', 'Spices', 'Other'] %}
+                <option value="{{ item }}" {% if category == item %}selected{% endif %}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field"><label>Location</label><input name="location" value="{{ location }}" placeholder="Enter location"></div>
+        <div class="filter-field"><label>Sort by</label>
+            <select name="sort">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+            </select>
+        </div>
+        <button class="btn btn-primary filter-button" type="submit">Search</button>
+    </form>
+
+    <div class="results-heading"><h2>Available produce</h2><span>{{ crops|length }} listing(s) found</span></div>
+
+    {% if crops %}
+    <div class="crop-grid">
+        {% for crop in crops %}
+        <article class="crop-card">
+            <a class="crop-visual" href="{{ url_for('crop_details', crop_id=crop.id) }}">
+                {% if crop.image_url %}<img src="{{ crop.image_url }}" alt="{{ crop.name }}">{% else %}<span>🌾</span>{% endif %}
+                <span class="crop-tag">{{ crop.category }}</span>
+            </a>
+            <div class="crop-card-body">
+                <div class="crop-title-row"><h3>{{ crop.name }}</h3><strong class="crop-price">₹{{ "%.2f"|format(crop.price) }}<small>/{{ crop.unit }}</small></strong></div>
+                <p class="crop-location">📍 {{ crop.location }}</p>
+                <div class="crop-meta"><span>{{ crop.quantity }} {{ crop.unit }} available</span><span>{{ crop.farmer_name }}</span></div>
+                <a class="btn btn-card" href="{{ url_for('crop_details', crop_id=crop.id) }}">View details <span>→</span></a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span>🔎</span><h3>No matching crops found</h3><p>Try changing your search or filters.</p><a class="btn btn-outline" href="{{ url_for('marketplace') }}">Clear filters</a></div>
+    {% endif %}
+</section>
+{% endblock %}

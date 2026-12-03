@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Farmer Dashboard | AgriConnect{% endblock %}
+{% block content %}
+<section class="dashboard-header">
+    <div><span class="eyebrow">👨‍🌾 FARMER WORKSPACE</span><h1>Welcome, {{ current_user.name }} 👋</h1><p>Manage your farm produce, buyer requests and deliveries.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('add_crop') }}">＋ Add new crop</a>
+</section>
+<section class="section dashboard-section">
+    <div class="dashboard-stats">
+        <div class="dashboard-stat"><span>🌾</span><strong>{{ crops|length }}</strong><small>Your crop listings</small></div>
+        <div class="dashboard-stat"><span>📩</span><strong>{{ requests|length }}</strong><small>Purchase requests</small></div>
+        <div class="dashboard-stat"><span>⏳</span><strong>{{ requests|selectattr('status', 'equalto', 'Pending')|list|length }}</strong><small>Awaiting response</small></div>
+    </div>
+    <div class="dashboard-block">
+        <div class="block-heading"><div><h2>🌱 Your crop listings</h2><p>Produce currently available in the marketplace.</p></div><a class="text-link" href="{{ url_for('marketplace') }}">View marketplace →</a></div>
+        {% if crops %}<div class="table-wrap"><table><thead><tr><th>Crop</th><th>Category</th><th>Quality</th><th>Stock</th><th>Price</th><th>Pickup location</th></tr></thead><tbody>
+        {% for crop in crops %}<tr><td><strong>{{ crop.name }}</strong></td><td>{{ crop.category }}</td><td>{{ crop.quality or 'Standard' }}</td><td>{{ crop.quantity }} {{ crop.unit }}</td><td>₹{{ "%.2f"|format(crop.price) }}/{{ crop.unit }}</td><td>{{ crop.location }}</td></tr>{% endfor %}
+        </tbody></table></div>{% else %}<div class="empty-inline"><span>🌱</span><p>You haven't listed any crops yet.</p><a href="{{ url_for('add_crop') }}">Add your first crop →</a></div>{% endif %}
+    </div>
+    <div class="dashboard-block">
+        <div class="block-heading"><div><h2>📦 Buyer requests & deliveries</h2><p>Review buyer addresses and update accepted order tracking.</p></div><a class="text-link" href="{{ url_for('requests_page') }}">All requests →</a></div>
+        {% if requests %}<div class="request-list">
+        {% for item in requests %}<div class="request-card">
+            <div class="request-info"><span class="request-icon">🛒</span><div><h3>{{ item.crop_name }}</h3><p>{{ item.buyer_name }} · {{ item.quantity }} units · {{ item.created_at }}</p><small><strong>Deliver to:</strong> {{ item.delivery_address or 'Address not supplied (older request)' }}</small></div></div>
+            <div class="request-actions">
+                <span class="status status-{{ item.status|lower }}">{{ item.status }}</span>
+                {% if item.status == 'Pending' %}
+                <form method="POST" action="{{ url_for('manage_request', request_id=item.id, action='accept') }}"><button class="btn btn-small btn-primary">Accept</button></form>
+                <form method="POST" action="{{ url_for('manage_request', request_id=item.id, action='reject') }}"><button class="btn btn-small btn-danger">Reject</button></form>
+                {% elif item.status == 'Accepted' %}
+                <a class="btn btn-small btn-primary" href="{{ url_for('track_order', request_id=item.id) }}">Update delivery →</a>
+                {% else %}<a class="btn btn-small btn-outline" href="{{ url_for('track_order', request_id=item.id) }}">View details</a>{% endif %}
+            </div>
+        </div>{% endfor %}</div>
+        {% else %}<div class="empty-inline"><span>📬</span><p>No purchase requests yet.</p></div>{% endif %}
+    </div>
+</section>
+{% endblock %}

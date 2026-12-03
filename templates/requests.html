@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block title %}Requests | AgriConnect{% endblock %}
+{% block content %}
+<section class="dashboard-header">
+    <div><span class="eyebrow">TRANSACTION ACTIVITY</span><h1>Purchase requests</h1><p>Review your AgriConnect request history.</p></div>
+</section>
+<section class="section dashboard-section">
+    {% if requests %}
+    <div class="request-list">
+        {% for item in requests %}
+        <div class="request-card">
+            <div class="request-info"><span class="request-icon">🌾</span><div><h3>{{ item.crop_name }}</h3><p>{{ item.other_user }} · Quantity: {{ item.quantity }}</p><small>{{ item.created_at }}</small></div></div>
+            <span class="status status-{{ item.status|lower }}">{{ item.status }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span>📭</span><h3>No requests yet</h3><p>Your purchase request activity will appear here.</p><a class="btn btn-primary" href="{{ url_for('marketplace') }}">Explore marketplace</a></div>
+    {% endif %}
+</section>
+{% endblock %}

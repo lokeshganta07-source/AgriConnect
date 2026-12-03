@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Track Order | AgriConnect{% endblock %}
+{% block content %}
+<section class="page-banner"><span class="eyebrow">ORDER DELIVERY</span><h1>Track your <span>order</span></h1><p>Follow each delivery milestone. Updates are entered by the farmer.</p></section>
+<section class="section">
+    <div class="detail-layout">
+        <div class="dashboard-block">
+            <h2>{{ order.crop_name }}</h2>
+            <p class="crop-location">Order #AGRI-{{ "%05d"|format(order.id) }}</p>
+            <p><strong>Pickup from:</strong> {{ order.pickup_location }}</p>
+            <p><strong>Deliver to:</strong> {{ order.delivery_address or 'Not recorded' }}</p>
+            <p><strong>Farmer:</strong> {{ order.farmer_name or 'You' }}</p>
+            <p><strong>Current status:</strong> <span class="status status-accepted">{{ order.tracking_status }}</span></p>
+        </div>
+        <div class="dashboard-block">
+            <h2>Delivery timeline</h2>
+            <div class="tracking-timeline">
+                {% for event in events %}
+                <div class="tracking-event"><span class="tracking-dot">✓</span><div><strong>{{ event.status }}</strong><p>{{ event.note }}</p><small>{{ event.created_at }}</small></div></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% if session.get('role') == 'farmer' and order.status == 'Accepted' %}
+    <div class="auth-card" style="max-width:600px;margin:30px auto">
+        <h2>Update delivery progress</h2><p>Move the order to the next milestone when it actually happens.</p>
+        <form method="POST" action="{{ url_for('update_tracking', request_id=order.id) }}" class="form-stack">
+            <label>Next delivery milestone</label>
+            <select name="tracking_status" required>
+                {% for step in tracking_steps %}
+                    {% if step != order.tracking_status %}
+                    <option value="{{ step }}">{{ step }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary btn-full" type="submit">Save tracking update</button>
+        </form>
+        <small>Updates must follow the delivery sequence. This is milestone tracking, not live GPS tracking.</small>
+    </div>
+    {% endif %}
+</section>
+<style>
+.tracking-timeline{display:grid;gap:18px;margin-top:20px}
+.tracking-event{display:flex;gap:13px;align-items:flex-start}
+.tracking-dot{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#e8f6eb;color:#237a45;font-weight:800}
+.tracking-event strong{font-size:14px}.tracking-event p,.tracking-event small{display:block;color:#718078;font-size:11px}
+.address-help{color:#718078;font-size:11px;line-height:1.5}
+</style>
+{% endblock %}

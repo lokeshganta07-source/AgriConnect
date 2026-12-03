@@ -1,0 +1,11 @@
+
+{% extends "base.html" %}
+{% block title %}{{ code }} | AgriConnect{% endblock %}
+{% block content %}
+<section class="error-section">
+    <div class="error-code">{{ code }}</div>
+    <h1>Oops! Something went wrong.</h1>
+    <p>{{ message }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Return to homepage</a>
+</section>
+{% endblock %}
